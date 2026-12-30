@@ -12,9 +12,6 @@ function useGetLocation(isLastPost) {
     const watchIdRef = useRef(null);
     const lastRequestTime = useRef(0);
 
-    // Coordenadas mockadas
-    const MOCK_COORDS = [-23.5505, -46.6333];
-    const MOCK_ACCURACY = 10;
 
     const buscarEndereco = async (lat, lon) => {
         try {
@@ -39,13 +36,10 @@ function useGetLocation(isLastPost) {
 
             setState(prev => ({ ...prev, isLoading: true }));
 
-            const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN ||
-                process.env.VITE_MAPBOX_TOKEN ||
-                "pk.eyJ1Ijoicm9uaXZhbGRvIiwiYSI6ImNtYmY3NzFtdzJoYjgycG9kMjhkdmpnNTUifQ.bJjRCA6kUFEokgYSDxR2iA";
+            const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
             if (!MAPBOX_TOKEN) {
-                throw new Error("Mapbox token não configurado");
+                throw new Error("Busca de endereço indisponível: VITE_MAPBOX_TOKEN não configurado (as coordenadas continuam funcionando)");
             }
-            console.log("Token carregado:", MAPBOX_TOKEN); // Debug aqui
             const response = await fetch(
                 `https://api.mapbox.com/geocoding/v5/mapbox.places/${lon},${lat}.json?types=address&language=pt&access_token=${MAPBOX_TOKEN}`
             );
@@ -109,16 +103,6 @@ function useGetLocation(isLastPost) {
             try {
                 setState(prev => ({ ...prev, isLoading: true }));
 
-                if (isLastPost) {
-                    setState({
-                        coords: MOCK_COORDS,
-                        accuracy: MOCK_ACCURACY,
-                        error: null,
-                        isLoading: false
-                    });
-                    await buscarEndereco(...MOCK_COORDS);
-                    return;
-                }
 
                 if (!navigator.geolocation) {
                     throw new Error("Geolocalização não suportada pelo navegador");

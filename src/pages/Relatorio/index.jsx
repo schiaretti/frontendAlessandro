@@ -69,7 +69,10 @@ const Relatorio = () => {
       console.log('Chamando API com parâmetros:', params);
 
       // Usando URL completo do backend
-      const response = await axios.get('https://backendalesandro-production.up.railway.app/api/relatorios/postes', { params });
+      const response = await axios.get('https://backendalesandro-production.up.railway.app/api/relatorios/postes', {
+        params,
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+      });
 
       console.log('Resposta da API:', response.data);
 
